@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve BladeVault Auth! This repo holds only the Google Drive sign-in Worker. For the BladeVault app itself, head to [dedkola/bladevault](https://github.com/dedkola/bladevault).
+Thanks for helping improve BladeVault Auth! This repo holds only the Google Drive and Dropbox sign-in Worker. For the BladeVault app itself, head to [dedkola/bladevault](https://github.com/dedkola/bladevault).
 
 ## Getting started
 

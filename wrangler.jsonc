@@ -23,6 +23,6 @@
     "enabled": true,
   },
   "secrets": {
-    "required": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+    "required": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "DROPBOX_APP_KEY"],
   },
 }

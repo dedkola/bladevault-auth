@@ -4,6 +4,9 @@ GOOGLE_CLIENT_SECRET=your-client-secret
 # Local sign-in needs the callback on the dev server, and Google must list
 # http://localhost:8787/auth/drive/callback as an authorised redirect URI.
 AUTH_PUBLIC_BASE_URL=http://localhost:8787
+# Dropbox sign-in: the app must list
+# http://localhost:8787/auth/dropbox/callback as a redirect URI.
+DROPBOX_APP_KEY=your-dropbox-app-key
 # Optional
 # SENTRY_DSN=
 # SENTRY_ENVIRONMENT=development

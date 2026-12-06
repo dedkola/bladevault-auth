@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import * as Sentry from "@sentry/cloudflare";
 import { cors } from "hono/cors";
 import { registerDriveRoutes } from "./drive";
+import { registerDropboxRoutes } from "./dropbox";
 import type { Env } from "./env";
 import { getTrustedOrigins, isAllowedClientOrigin } from "./env";
 import { getSentryOptions } from "./sentry";
@@ -48,6 +49,7 @@ app.get("/api/health", (c) =>
 );
 
 registerDriveRoutes(app);
+registerDropboxRoutes(app);
 
 app.notFound(() => jsonError("Not found", 404));
 app.onError((error, c) => {
