@@ -79,6 +79,9 @@ export function registerDropboxRoutes<E extends DropboxEnv>(app: Hono<E>) {
     url.searchParams.set("code_challenge_method", "S256");
     // Offline access makes Dropbox return a refresh token.
     url.searchParams.set("token_access_type", "offline");
+    // Always show the approval page, like Google's prompt=consent, so a page
+    // that opens this link cannot get a code without the user seeing it.
+    url.searchParams.set("force_reapprove", "true");
     return c.redirect(url.toString(), 302);
   });
 
