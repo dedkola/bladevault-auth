@@ -6,7 +6,7 @@
 
 # BladeVault Auth
 
-**The Google Drive sign-in service for [BladeVault](https://bladevault.pro): a stateless Cloudflare Worker that keeps the Google client secret off every self-hosted server.**
+**The Google Drive and Dropbox sign-in service for [BladeVault](https://bladevault.pro): a stateless Cloudflare Worker that keeps cloud app keys and secrets off every self-hosted server.**
 
 [![Website](https://img.shields.io/badge/website-bladevault.pro-0f172a?style=for-the-badge&logo=googlechrome&logoColor=white)](https://bladevault.pro)
 [![Main repo](https://img.shields.io/badge/main_repo-dedkola%2Fbladevault-0f172a?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dedkola/bladevault)
@@ -31,11 +31,11 @@
 
 ## Why this exists
 
-[BladeVault](https://bladevault.pro) is a local-first knife collection manager. It uploads and downloads backups straight to the user's own Google Drive. Only two steps need the Google client secret: exchanging the sign-in code and refreshing access. Those two steps run here, at `https://auth.bladevault.pro`.
+[BladeVault](https://bladevault.pro) is a local-first knife collection manager. It uploads and downloads backups straight to the user's own Google Drive or Dropbox. Signing in needs the cloud app's registration: the Google client secret, and the Dropbox app key with its fixed redirect address. So sign-in, the code exchange and refreshing access run here, at `https://auth.bladevault.pro`, and connecting a cloud in BladeVault is one click with nothing to set up.
 
 - 🔒 **Stores nothing.** Tokens go straight back to the BladeVault server that asked. No database, no KV, no cookies.
-- 📦 **No backup data passes through it.** Files move directly between BladeVault and Google Drive.
-- 🧩 **Narrow scope.** Only `drive.file`, so BladeVault sees only the files it created.
+- 📦 **No backup data passes through it.** Files move directly between BladeVault and the cloud.
+- 🧩 **Narrow scope.** Only `drive.file` in Google Drive and an app folder in Dropbox, so BladeVault sees only its own files.
 - 🛡️ **PKCE-protected.** A sign-in code that reaches anyone else cannot be exchanged.
 - 🏠 **Works with self-hosted servers.** Any BladeVault instance, on any address, can sign in.
 
@@ -62,6 +62,8 @@ sequenceDiagram
     Note over S,G: Later: POST /auth/drive/refresh for a new access token
 ```
 
+Dropbox works the same way through `/auth/dropbox/*`; Dropbox signs in with PKCE alone, so it needs only the public app key and no secret.
+
 BladeVault creates the PKCE verifier and keeps it on its own server, so a sign-in code that reaches anyone else is useless. That is why `ALLOWED_CLIENT_ORIGINS` can stay `*`: self-hosted BladeVault servers run on any address.
 
 BladeVault reads this service's address from `NEXT_PUBLIC_BLADEVAULT_AUTH_URL` and uses `https://auth.bladevault.pro` when it is unset.
@@ -74,6 +76,10 @@ BladeVault reads this service's address from `NEXT_PUBLIC_BLADEVAULT_AUTH_URL` a
 | `GET /auth/drive/callback`  | Google              | Sends the sign-in code back to the BladeVault window with `postMessage`. |
 | `POST /auth/drive/token`    | BladeVault server   | Swaps the code and PKCE verifier for access and refresh tokens.          |
 | `POST /auth/drive/refresh`  | BladeVault server   | Gets a new access token from a refresh token.                            |
+| `GET /auth/dropbox/start`   | Sign-in popup       | Checks the request and redirects to Dropbox for the app folder.          |
+| `GET /auth/dropbox/callback`| Dropbox             | Sends the sign-in code back to the BladeVault window with `postMessage`. |
+| `POST /auth/dropbox/token`  | BladeVault server   | Swaps the code and PKCE verifier for access and refresh tokens.          |
+| `POST /auth/dropbox/refresh`| BladeVault server   | Gets a new access token from a refresh token.                            |
 | `GET /api/health`           | Monitoring          | Health check.                                                            |
 
 ## Configuration
@@ -82,6 +88,7 @@ BladeVault reads this service's address from `NEXT_PUBLIC_BLADEVAULT_AUTH_URL` a
 | ------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `GOOGLE_CLIENT_ID`       | Secret   | Google OAuth web client.                                                                                               |
 | `GOOGLE_CLIENT_SECRET`   | Secret   | Google OAuth web client.                                                                                               |
+| `DROPBOX_APP_KEY`        | Secret   | App key of the Dropbox app (Scoped access, App folder). Public, but kept as a secret beside the Google values.          |
 | `AUTH_PUBLIC_BASE_URL`   | Variable | This Worker's public address; the Google redirect URI is `<this>/auth/drive/callback`.                                 |
 | `ALLOWED_CLIENT_ORIGINS` | Variable | `*`, or a comma-separated list of origins (wildcards allowed). Local and private-network addresses are always allowed. |
 | `SENTRY_DSN`             | Secret   | Optional. Error reporting is off without it; reports keep no tokens, codes or emails.                                  |
@@ -89,6 +96,8 @@ BladeVault reads this service's address from `NEXT_PUBLIC_BLADEVAULT_AUTH_URL` a
 
 > [!IMPORTANT]
 > In the Google Cloud console, the OAuth client must list `https://auth.bladevault.pro/auth/drive/callback` as an authorised redirect URI.
+>
+> In the Dropbox App Console, the app needs **Scoped access** with **App folder** access, the `files.metadata.read`, `files.content.read` and `files.content.write` permissions, and `https://auth.bladevault.pro/auth/dropbox/callback` under **Redirect URIs**.
 
 ## Development
 
@@ -116,6 +125,8 @@ Point a local BladeVault at it with `NEXT_PUBLIC_BLADEVAULT_AUTH_URL=http://loca
 src/
 ├── index.ts    # Hono app, CORS, health check, error handling
 ├── drive.ts    # Google Drive sign-in routes
+├── dropbox.ts  # Dropbox sign-in routes
+├── oauth-popup.ts # Request checks and the popup page both share
 ├── env.ts      # Environment parsing and origin checks
 └── sentry.ts   # Sentry setup with token/code scrubbing
 ```
@@ -125,6 +136,7 @@ src/
 ```bash
 npx wrangler secret put GOOGLE_CLIENT_ID
 npx wrangler secret put GOOGLE_CLIENT_SECRET
+npx wrangler secret put DROPBOX_APP_KEY
 npm run deploy
 ```
 
