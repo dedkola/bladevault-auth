@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import * as Sentry from "@sentry/cloudflare";
 import { cors } from "hono/cors";
+import { routePath } from "hono/route";
 import { registerDriveRoutes } from "./drive";
 import { registerDropboxRoutes } from "./dropbox";
 import type { Env } from "./env";
@@ -54,7 +55,7 @@ registerDropboxRoutes(app);
 app.notFound(() => jsonError("Not found", 404));
 app.onError((error, c) => {
   Sentry.withScope((scope) => {
-    scope.setTag("route", c.req.routePath);
+    scope.setTag("route", routePath(c));
     Sentry.captureException(error);
   });
   return jsonError("Internal server error", 500);
