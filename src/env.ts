@@ -5,9 +5,6 @@ export interface Env {
   GOOGLE_CLIENT_SECRET?: string;
   // Public key of the Dropbox app; Dropbox sign-in is off without it.
   DROPBOX_APP_KEY?: string;
-  SENTRY_DSN?: string;
-  SENTRY_ENVIRONMENT?: string;
-  SENTRY_RELEASE?: string;
 }
 
 export function splitCsv(value: string | undefined): string[] {
