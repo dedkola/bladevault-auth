@@ -20,7 +20,6 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Hono](https://img.shields.io/badge/Hono-E36002?style=flat-square&logo=hono&logoColor=white)](https://hono.dev)
 [![Zod](https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white)](https://zod.dev)
-[![Sentry](https://img.shields.io/badge/Sentry-362D59?style=flat-square&logo=sentry&logoColor=white)](https://sentry.io)
 [![Google Drive](https://img.shields.io/badge/Google_Drive-drive.file_scope-4285F4?style=flat-square&logo=googledrive&logoColor=white)](https://developers.google.com/drive/api/guides/api-specific-auth)
 
 [Website](https://bladevault.pro) · [BladeVault app](https://github.com/dedkola/bladevault) · [How it works](#how-it-works) · [Routes](#routes) · [Configuration](#configuration) · [Development](#development) · [Deploying](#deploying)
@@ -91,8 +90,6 @@ BladeVault reads this service's address from `NEXT_PUBLIC_BLADEVAULT_AUTH_URL` a
 | `DROPBOX_APP_KEY`        | Secret   | App key of the Dropbox app (Scoped access, App folder). Public, but kept as a secret beside the Google values.          |
 | `AUTH_PUBLIC_BASE_URL`   | Variable | This Worker's public address; the Google redirect URI is `<this>/auth/drive/callback`.                                 |
 | `ALLOWED_CLIENT_ORIGINS` | Variable | `*`, or a comma-separated list of origins (wildcards allowed). Local and private-network addresses are always allowed. |
-| `SENTRY_DSN`             | Secret   | Optional. Error reporting is off without it; reports keep no tokens, codes or emails.                                  |
-| `SENTRY_ENVIRONMENT`     | Variable | Optional, defaults to `production`.                                                                                    |
 
 > [!IMPORTANT]
 > In the Google Cloud console, the OAuth client must list `https://auth.bladevault.pro/auth/drive/callback` as an authorised redirect URI.
@@ -127,8 +124,7 @@ src/
 ├── drive.ts    # Google Drive sign-in routes
 ├── dropbox.ts  # Dropbox sign-in routes
 ├── oauth-popup.ts # Request checks and the popup page both share
-├── env.ts      # Environment parsing and origin checks
-└── sentry.ts   # Sentry setup with token/code scrubbing
+└── env.ts      # Environment parsing and origin checks
 ```
 
 ## Deploying

@@ -6,4 +6,4 @@
 
 - [ ] `npm run typecheck` passes
 - [ ] `npm run check` passes
-- [ ] No tokens, codes or emails are stored, logged or sent to Sentry
+- [ ] No tokens, codes or emails are stored or logged

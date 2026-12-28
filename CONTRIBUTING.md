@@ -22,6 +22,6 @@ Both run in CI on every pull request.
 ## Guidelines
 
 - Keep the Worker stateless: never store tokens, codes or user data.
-- Never log or send tokens, codes or emails to Sentry.
+- Never log tokens, codes or emails.
 - Keep changes small and focused, and explain the why in the pull request.
 - Security issues go through [SECURITY.md](SECURITY.md), not public issues.

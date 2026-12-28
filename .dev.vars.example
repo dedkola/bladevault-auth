@@ -7,6 +7,3 @@ AUTH_PUBLIC_BASE_URL=http://localhost:8787
 # Dropbox sign-in: the app must list
 # http://localhost:8787/auth/dropbox/callback as a redirect URI.
 DROPBOX_APP_KEY=your-dropbox-app-key
-# Optional
-# SENTRY_DSN=
-# SENTRY_ENVIRONMENT=development
